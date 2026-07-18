@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Ticket System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        #login-container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        #dashboard {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            #dashboard { grid-template-columns: 1fr 2fr; }
+            .full-width { grid-column: span 2; }
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 16px;
+            margin-bottom: 12px;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 6px 14px;
+            width: auto;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .logout-btn:hover { background: rgba(239, 68, 68, 0.3); }
+
+        .data-table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .badge-online { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .badge-offline { background: rgba(148, 163, 184, 0.2); color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+    <!-- KHUNG ĐĂNG NHẬP -->
+    <div id="login-container" class="glass-panel">
+        <h2>Administrator Login</h2>
+        <div class="input-group">
+            <label for="username">Tài khoản</label>
+            <input type="text" id="username" placeholder="Nhập tên tài khoản...">
+        </div>
+        <div class="input-group">
+            <label for="password">Mật khẩu</label>
+            <input type="password" id="password" placeholder="Nhập mật khẩu...">
+        </div>
+        <button onclick="handleLogin()">Đăng nhập</button>
+    </div>
+
+    <!-- GIAO DIỆN QUẢN TRỊ -->
+    <div id="dashboard">
+        
+        <!-- Header -->
+        <div class="glass-panel full-width header-bar">
+            <div>
+                <h2>Hệ Thống Quản Lý Vé</h2>
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">Chào mừng quay trở lại, <span id="current-user" style="color: var(--accent); font-weight:600;">Admin</span></p>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+
+        <!-- 1. Quản lý Tài khoản -->
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 16px;">1. Tạo tài khoản</h3>
+            <div class="input-group">
+                <label>Tên tài khoản mới</label>
+                <input type="text" id="new-user-name" placeholder="Nhập tên...">
+            </div>
+            <button onclick="createUser()">Khởi tạo tài khoản</button>
+            
+            <div class="data-table-container">
+                <table>
+                    <thead>
+                        <tr><th>Danh sách tài khoản</th></tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        <tr><td>admin2026 <span style="color: var(--text-secondary); font-size: 0.75rem;">(Mặc định)</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Quản lý Sự kiện -->
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 16px;">2. Tạo sự kiện</h3>
+            <div class="input-group">
+                <label>Tên sự kiện</label>
+                <input type="text" id="event-name" placeholder="Ví dụ: Concert Live 2026">
+            </div>
+            <div class="input-group">
+                <label>Thời gian diễn ra</label>
+                <input type="datetime-local" id="event-time">
+            </div>
+            <button onclick="handleCreateEvent()">Tạo sự kiện</button>
+
+            <div class="data-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tên sự kiện</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="event-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Quản lý Hạng Vé -->
+        <div class="glass-panel full-width">
+            <h3 style="margin-bottom: 16px;">3. Tạo hạng vé</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                <div class="input-group">
+                    <label>Hạng vé</label>
+                    <input type="text" id="ticket-class" placeholder="Ví dụ: VIP, Standard">
+                </div>
+                <div class="input-group">
+                    <label>Giá tiền (VND)</label>
+                    <input type="number" id="ticket-price" placeholder="Ví dụ: 500000">
+                </div>
+                <div class="input-group">
+                    <label>Số lượng</label>
+                    <input type="number" id="ticket-qty" placeholder="Ví dụ: 100">
+                </div>
+            </div>
+            <button onclick="createTicket()" style="max-width: 200px;">Khởi tạo hạng vé</button>
+
+            <div class="data-table-container" style="margin-top: 24px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hạng vé</th>
+                            <th>Giá tiền</th>
+                            <th>Số lượng cấu hình</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticket-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // THAY ĐỔI ĐƯỜNG DẪN URL WEB APP TỪ GOOGLE APPS SCRIPT CỦA BẠN TẠI ĐÂY
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS8CLJ3YrEY_whiWfzUW-MxfeYIV_R2gD28BUMmb_eIRlbqJkfVzhI-ffdnfTIhF0Z0Q/exec";
+
+        function handleLogin() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+
+            if (user === "Administrator" && pass === "123456") {
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'grid';
+                document.getElementById('current-user').innerText = user;
+                
+                fetchData('users', renderUsers);
+                fetchData('events', renderEvents);
+                fetchData('tickets', renderTickets);
+            } else {
+                alert("Tài khoản hoặc mật khẩu không chính xác!");
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('login-container').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function sendToDatabase(action, payload, callback) {
+            if(SCRIPT_URL.includes("YOUR_GOOGLE")) {
+                let localData = JSON.parse(localStorage.getItem(action)) || [];
+                if (action === "updateStatus") {
+                    let events = JSON.parse(localStorage.getItem('events')) || [];
+                    let target = events.find(e => e.eventName === payload.eventName && e.eventTime === payload.eventTime);
+                    if(target) target.status = payload.status;
+                    localStorage.setItem('events', JSON.stringify(events));
+                } else {
+                    localData.push(payload);
+                    localStorage.setItem(action, JSON.stringify(localData));
+                }
+                if(callback) callback();
+                return;
+            }
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: action, payload: payload })
+            }).then(() => {
+                if(callback) setTimeout(callback, 800); 
+            }).catch(err => console.error("Lỗi đồng bộ:", err));
+        }
+
+        function fetchData(action, callback) {
+            if(SCRIPT_URL.includes("YOUR_GOOGLE")) {
+                let localData = JSON.parse(localStorage.getItem(action)) || [];
+                callback(localData);
+                return;
+            }
+
+            fetch(`${SCRIPT_URL}?action=${action}`)
+                .then(res => res.json())
+                .then(data => callback(data))
+                .catch(err => console.error("Lỗi lấy dữ liệu:", err));
+        }
+
+        // 1. Quản lý Tài Khoản
+        function createUser() {
+            const name = document.getElementById('new-user-name').value.trim();
+            if(!name) return alert("Vui lòng điền tên tài khoản!");
+            
+            sendToDatabase('users', { username: name }, () => {
+                fetchData('users', renderUsers);
+                document.getElementById('new-user-name').value = '';
+            });
+        }
+
+        function renderUsers(data) {
+            const tbody = document.getElementById('user-table-body');
+            tbody.innerHTML = `<tr><td>admin2026 <span style="color: var(--text-secondary); font-size: 0.75rem;">(Mặc định)</span></td></tr>`;
+            data.forEach(user => {
+                if(user.username !== 'admin2026') {
+                    tbody.innerHTML += `<tr><td>${user.username}</td></tr>`;
+                }
+            });
+        }
+
+        // 2. Quản lý Sự Kiện
+        function handleCreateEvent() {
+            const name = document.getElementById('event-name').value.trim();
+            const time = document.getElementById('event-time').value;
+            if(!name || !time) return alert("Vui lòng nhập đầy đủ thông tin sự kiện!");
+
+            const payload = { eventName: name, eventTime: time.replace('T', ' '), status: 'Online' };
+            sendToDatabase('events', payload, () => {
+                fetchData('events', renderEvents);
+                document.getElementById('event-name').value = '';
+                document.getElementById('event-time').value = '';
+            });
+        }
+
+        function toggleStatus(name, time, currentStatus) {
+            const newStatus = currentStatus === 'Online' ? 'Offline' : 'Online';
+            sendToDatabase('updateStatus', { eventName: name, eventTime: time, status: newStatus }, () => {
+                fetchData('events', renderEvents);
+            });
+        }
+
+        function renderEvents(data) {
+            const tbody = document.getElementById('event-table-body');
+            tbody.innerHTML = '';
+            data.forEach((ev) => {
+                const badgeClass = ev.status === 'Online' ? 'badge-online' : 'badge-offline';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${ev.eventName}</td>
+                        <td>${ev.eventTime}</td>
+                        <td><span class="badge ${badgeClass}" onclick="toggleStatus('${ev.eventName}', '${ev.eventTime}', '${ev.status}')">${ev.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 3. Quản lý Hạng Vé
+        function createTicket() {
+            const tClass = document.getElementById('ticket-class').value.trim();
+            const price = document.getElementById('ticket-price').value;
+            const qty = document.getElementById('ticket-qty').value;
+
+            if(!tClass || !price || !qty) return alert("Vui lòng nhập đầy đủ thông số vé!");
+
+            const payload = { ticketClass: tClass, price: Number(price).toLocaleString('vi-VN') + " đ", quantity: qty };
+            sendToDatabase('tickets', payload, () => {
+                fetchData('tickets', renderTickets);
+                document.getElementById('ticket-class').value = '';
+                document.getElementById('ticket-price').value = '';
+                document.getElementById('ticket-qty').value = '';
+            });
+        }
+
+        function renderTickets(data) {
+            const tbody = document.getElementById('ticket-table-body');
+            tbody.innerHTML = '';
+            data.forEach(tk => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${tk.ticketClass}</strong></td>
+                        <td style="color: var(--success)">${tk.price}</td>
+                        <td>${tk.quantity} vé</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
